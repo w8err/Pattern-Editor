@@ -1,0 +1,323 @@
+{
+  "schema": 1,
+  "id": "monster-a",
+  "name": "몬스터 A (대형)",
+  "kind": "monster",
+  "hp": 300,
+  "size": 0.9,
+  "rotationSpeed": 200,
+  "color": "#6e9bd1",
+  "description": "예시 몬스터입니다. 가까운 거리에서 범위가 넓은 공격을 씁니다.",
+  "distanceBands": [
+    {
+      "name": "근거리",
+      "min": 0,
+      "max": 2.5
+    },
+    {
+      "name": "중거리",
+      "min": 2.5,
+      "max": 6
+    },
+    {
+      "name": "장거리",
+      "min": 6,
+      "max": 99
+    }
+  ],
+  "phases": [
+    {
+      "name": "기본",
+      "hp": 300,
+      "transitionPatternId": null
+    }
+  ],
+  "patterns": [
+    {
+      "id": "a-stab",
+      "name": "찌르기",
+      "duration": 2,
+      "cooldown": 2,
+      "events": [
+        {
+          "id": "a-stab-1",
+          "time": 0.6,
+          "type": "추적",
+          "composite": false,
+          "sub": []
+        },
+        {
+          "id": "a-stab-2",
+          "time": 1,
+          "type": "대쉬",
+          "composite": false,
+          "sub": [],
+          "dir": "직선",
+          "dist": 2,
+          "curve": 0.5,
+          "track": false,
+          "customPath": null,
+          "ease": "가속"
+        },
+        {
+          "id": "a-stab-3",
+          "time": 1.2,
+          "type": "공격",
+          "composite": false,
+          "sub": [],
+          "indicator": true,
+          "indicatorTime": 0.4,
+          "damage": 20,
+          "shape": "사각형",
+          "area": "길이와폭",
+          "offset": 0,
+          "sizeA": 3,
+          "sizeB": 1,
+          "coneAngle": 60,
+          "zone": "유저추적",
+          "trackPct": 100
+        },
+        {
+          "id": "a-stab-4",
+          "time": 2,
+          "type": "대기",
+          "composite": false,
+          "sub": []
+        }
+      ]
+    },
+    {
+      "id": "a-sweep",
+      "name": "휩쓸기",
+      "duration": 2.4,
+      "cooldown": 4,
+      "events": [
+        {
+          "id": "a-sweep-1",
+          "time": 0.6,
+          "type": "추적",
+          "composite": false,
+          "sub": []
+        },
+        {
+          "id": "a-sweep-2",
+          "time": 1,
+          "type": "대기",
+          "composite": false,
+          "sub": []
+        },
+        {
+          "id": "a-sweep-3",
+          "time": 1.6,
+          "type": "공격",
+          "composite": false,
+          "sub": [],
+          "indicator": true,
+          "indicatorTime": 0.4,
+          "damage": 30,
+          "shape": "부채꼴",
+          "area": "지름",
+          "offset": 0,
+          "sizeA": 7,
+          "sizeB": 0,
+          "coneAngle": 120,
+          "zone": "유저추적",
+          "trackPct": 100
+        },
+        {
+          "id": "a-sweep-4",
+          "time": 2.4,
+          "type": "대기",
+          "composite": false,
+          "sub": []
+        }
+      ]
+    },
+    {
+      "id": "a-slam",
+      "name": "내려치기",
+      "duration": 3,
+      "cooldown": 6,
+      "events": [
+        {
+          "id": "a-slam-1",
+          "time": 0.8,
+          "type": "추적",
+          "composite": false,
+          "sub": []
+        },
+        {
+          "id": "a-slam-2",
+          "time": 1.4,
+          "type": "대기",
+          "composite": false,
+          "sub": []
+        },
+        {
+          "id": "a-slam-3",
+          "time": 1.8,
+          "type": "공격",
+          "composite": true,
+          "sub": [
+            {
+              "id": "a-slam-3a",
+              "time": 1.8,
+              "type": "지형",
+              "composite": false,
+              "sub": [],
+              "defId": "terr-a",
+              "count": 1,
+              "pos": "몬스터 위치",
+              "offset": 2
+            }
+          ],
+          "indicator": true,
+          "indicatorTime": 0.4,
+          "damage": 40,
+          "shape": "원형",
+          "area": "지름",
+          "offset": 2,
+          "sizeA": 3,
+          "sizeB": 0,
+          "coneAngle": 60,
+          "zone": "유저추적",
+          "trackPct": 100
+        },
+        {
+          "id": "a-slam-4",
+          "time": 3,
+          "type": "대기",
+          "composite": false,
+          "sub": []
+        }
+      ]
+    },
+    {
+      "id": "a-walk",
+      "name": "걷기",
+      "duration": 1.6,
+      "cooldown": 0,
+      "events": [
+        {
+          "id": "a-walk-1",
+          "time": 1.6,
+          "type": "걷기",
+          "composite": false,
+          "sub": [],
+          "speed": 2,
+          "side": false
+        }
+      ]
+    },
+    {
+      "id": "a-side",
+      "name": "옆걸음",
+      "duration": 1.2,
+      "cooldown": 1,
+      "events": [
+        {
+          "id": "a-side-1",
+          "time": 1.2,
+          "type": "걷기",
+          "composite": false,
+          "sub": [],
+          "speed": 1.5,
+          "side": true
+        }
+      ]
+    }
+  ],
+  "bt": [
+    {
+      "id": "a-bt-1",
+      "mode": "수비",
+      "phaseIdx": -1,
+      "band": 2,
+      "patternId": "a-walk",
+      "inclusive": 2,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": ""
+    },
+    {
+      "id": "a-bt-2",
+      "mode": "수비",
+      "phaseIdx": -1,
+      "band": 1,
+      "patternId": "a-side",
+      "inclusive": 0,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": ""
+    },
+    {
+      "id": "a-bt-3",
+      "mode": "수비",
+      "phaseIdx": -1,
+      "band": 0,
+      "patternId": "a-sweep",
+      "inclusive": 0,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": ""
+    },
+    {
+      "id": "a-bt-4",
+      "mode": "공격",
+      "phaseIdx": -1,
+      "band": 0,
+      "patternId": "a-slam",
+      "inclusive": 0,
+      "exclusive": 99,
+      "randomSelect": true,
+      "rsMin": 0,
+      "rsMax": 0.5,
+      "desc": "난수가 0.5 이하일 때 먼저 씁니다."
+    },
+    {
+      "id": "a-bt-5",
+      "mode": "공격",
+      "phaseIdx": -1,
+      "band": 0,
+      "patternId": "a-sweep",
+      "inclusive": 0,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": ""
+    },
+    {
+      "id": "a-bt-6",
+      "mode": "공격",
+      "phaseIdx": -1,
+      "band": 1,
+      "patternId": "a-stab",
+      "inclusive": 0,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": ""
+    },
+    {
+      "id": "a-bt-7",
+      "mode": "공격",
+      "phaseIdx": -1,
+      "band": -1,
+      "patternId": "a-walk",
+      "inclusive": 2,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": ""
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "count": 6,
+  "files": [
+    {
+      "path": "몬스터/몬스터 A (대형).json",
+      "kind": "monster",
+      "name": "몬스터 A (대형)"
+    },
+    {
+      "path": "몬스터/몬스터 B (중형).json",
+      "kind": "monster",
+      "name": "몬스터 B (중형)"
+    },
+    {
+      "path": "몬스터/몬스터 C (소형).json",
+      "kind": "monster",
+      "name": "몬스터 C (소형)"
+    },
+    {
+      "path": "보스/보스 A.json",
+      "kind": "boss",
+      "name": "보스 A"
+    },
+    {
+      "path": "지형.json",
+      "kind": "terrains",
+      "name": "지형"
+    },
+    {
+      "path": "투사체.json",
+      "kind": "projectiles",
+      "name": "투사체"
+    }
+  ]
+}

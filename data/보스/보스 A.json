@@ -1,0 +1,635 @@
+{
+  "schema": 1,
+  "id": "boss-a",
+  "name": "보스 A",
+  "kind": "boss",
+  "hp": 1000,
+  "size": 1.2,
+  "rotationSpeed": 220,
+  "color": "#b48ead",
+  "visualWeapon": "basic",
+  "description": "예시 보스입니다. 공격할 때마다 게이지가 1칸 차고, 3칸이 되면 특수 패턴을 쓴 뒤 BT 세트를 바꿉니다.",
+  "setNames": [
+    "세트 A",
+    "세트 B"
+  ],
+  "distanceBands": [
+    {
+      "name": "근거리",
+      "min": 0,
+      "max": 4
+    },
+    {
+      "name": "중거리",
+      "min": 4,
+      "max": 7
+    },
+    {
+      "name": "장거리",
+      "min": 7,
+      "max": 99
+    }
+  ],
+  "phases": [
+    {
+      "name": "1단계",
+      "hp": 600,
+      "transitionPatternId": null
+    },
+    {
+      "name": "2단계",
+      "hp": 400,
+      "transitionPatternId": "z-rest"
+    }
+  ],
+  "patterns": [
+    {
+      "id": "z-swing",
+      "name": "크게 휘두르기",
+      "duration": 2.4,
+      "cooldown": 3,
+      "events": [
+        {
+          "id": "z-swing-1",
+          "time": 0.6,
+          "type": "추적",
+          "composite": false,
+          "sub": []
+        },
+        {
+          "id": "z-swing-2",
+          "time": 1,
+          "type": "대기",
+          "composite": false,
+          "sub": []
+        },
+        {
+          "id": "z-swing-3",
+          "time": 1.5,
+          "type": "공격",
+          "composite": false,
+          "sub": [],
+          "indicator": true,
+          "indicatorTime": 0.5,
+          "damage": 30,
+          "shape": "부채꼴",
+          "area": "지름",
+          "offset": 0,
+          "sizeA": 8,
+          "sizeB": 0,
+          "coneAngle": 100,
+          "zone": "유저추적",
+          "trackPct": 100
+        },
+        {
+          "id": "z-swing-4",
+          "time": 1.8,
+          "type": "게이지",
+          "composite": false,
+          "sub": [],
+          "amount": 1
+        },
+        {
+          "id": "z-swing-5",
+          "time": 2.4,
+          "type": "대기",
+          "composite": false,
+          "sub": []
+        }
+      ]
+    },
+    {
+      "id": "z-fan",
+      "name": "부채꼴 발사",
+      "duration": 2,
+      "cooldown": 4,
+      "events": [
+        {
+          "id": "z-fan-1",
+          "time": 0.5,
+          "type": "추적",
+          "composite": false,
+          "sub": []
+        },
+        {
+          "id": "z-fan-2",
+          "time": 0.6,
+          "type": "공격각도",
+          "composite": false,
+          "sub": [],
+          "angle": 60
+        },
+        {
+          "id": "z-fan-3",
+          "time": 1.4,
+          "type": "투사체",
+          "composite": false,
+          "sub": [],
+          "defId": "proj-a",
+          "count": 5,
+          "interval": 0.1,
+          "dir": "공격각도내 랜덤",
+          "projPath": null,
+          "expireAction": "없음",
+          "expireAttackEventId": null
+        },
+        {
+          "id": "z-fan-4",
+          "time": 1.6,
+          "type": "게이지",
+          "composite": false,
+          "sub": [],
+          "amount": 1
+        },
+        {
+          "id": "z-fan-5",
+          "time": 2,
+          "type": "대기",
+          "composite": false,
+          "sub": []
+        }
+      ]
+    },
+    {
+      "id": "z-homing",
+      "name": "유도 발사",
+      "duration": 2,
+      "cooldown": 5,
+      "events": [
+        {
+          "id": "z-homing-1",
+          "time": 0.5,
+          "type": "추적",
+          "composite": false,
+          "sub": []
+        },
+        {
+          "id": "z-homing-2",
+          "time": 1,
+          "type": "투사체",
+          "composite": false,
+          "sub": [],
+          "defId": "proj-b",
+          "count": 3,
+          "interval": 0,
+          "dir": "유저조준",
+          "projPath": null,
+          "expireAction": "없음",
+          "expireAttackEventId": null
+        },
+        {
+          "id": "z-homing-3",
+          "time": 1.2,
+          "type": "게이지",
+          "composite": false,
+          "sub": [],
+          "amount": 1
+        },
+        {
+          "id": "z-homing-4",
+          "time": 2,
+          "type": "대기",
+          "composite": false,
+          "sub": []
+        }
+      ]
+    },
+    {
+      "id": "z-curve",
+      "name": "돌아 나가며 발사",
+      "duration": 1.6,
+      "cooldown": 4,
+      "events": [
+        {
+          "id": "z-curve-1",
+          "time": 0.2,
+          "type": "추적",
+          "composite": false,
+          "sub": []
+        },
+        {
+          "id": "z-curve-2",
+          "time": 1,
+          "type": "대쉬",
+          "composite": true,
+          "sub": [
+            {
+              "id": "z-curve-2a",
+              "time": 0.6,
+              "type": "투사체",
+              "composite": false,
+              "sub": [],
+              "defId": "proj-a",
+              "count": 1,
+              "interval": 0,
+              "dir": "유저조준",
+              "projPath": null,
+              "expireAction": "없음",
+              "expireAttackEventId": null
+            }
+          ],
+          "dir": "뒤곡선",
+          "dist": 4,
+          "curve": 0.5,
+          "track": false,
+          "customPath": null,
+          "ease": "등속"
+        },
+        {
+          "id": "z-curve-3",
+          "time": 1.6,
+          "type": "게이지",
+          "composite": false,
+          "sub": [],
+          "amount": 1
+        }
+      ],
+      "repeat": {
+        "segEnd": 1,
+        "max": 2,
+        "maxBand": 1
+      }
+    },
+    {
+      "id": "z-step",
+      "name": "옆으로 피하기",
+      "duration": 1,
+      "cooldown": 1,
+      "events": [
+        {
+          "id": "z-step-1",
+          "time": 0.4,
+          "type": "추적",
+          "composite": false,
+          "sub": []
+        },
+        {
+          "id": "z-step-2",
+          "time": 1,
+          "type": "대쉬",
+          "composite": false,
+          "sub": [],
+          "dir": "좌우",
+          "dist": 3,
+          "curve": 0.5,
+          "track": false,
+          "customPath": null,
+          "ease": "등속"
+        }
+      ]
+    },
+    {
+      "id": "z-blink",
+      "name": "순간이동",
+      "duration": 1.2,
+      "cooldown": 3,
+      "events": [
+        {
+          "id": "z-blink-1",
+          "time": 0.4,
+          "type": "추적",
+          "composite": false,
+          "sub": []
+        },
+        {
+          "id": "z-blink-2",
+          "time": 0.8,
+          "type": "순간이동",
+          "composite": false,
+          "sub": [],
+          "dest": "유저로부터 랜덤",
+          "dist": 5
+        },
+        {
+          "id": "z-blink-3",
+          "time": 1.2,
+          "type": "대기",
+          "composite": false,
+          "sub": []
+        }
+      ]
+    },
+    {
+      "id": "z-rest",
+      "name": "숨 고르기",
+      "duration": 1.5,
+      "cooldown": 8,
+      "events": [
+        {
+          "id": "z-rest-1",
+          "time": 1,
+          "type": "회복",
+          "composite": false,
+          "sub": [],
+          "amount": 50
+        },
+        {
+          "id": "z-rest-2",
+          "time": 1.5,
+          "type": "대기",
+          "composite": false,
+          "sub": []
+        }
+      ]
+    },
+    {
+      "id": "z-big",
+      "name": "큰 내려치기",
+      "duration": 2.5,
+      "cooldown": 0,
+      "events": [
+        {
+          "id": "z-big-1",
+          "time": 0.3,
+          "type": "게이지",
+          "composite": false,
+          "sub": [],
+          "amount": -3
+        },
+        {
+          "id": "z-big-2",
+          "time": 0.8,
+          "type": "추적",
+          "composite": false,
+          "sub": []
+        },
+        {
+          "id": "z-big-3",
+          "time": 1.6,
+          "type": "공격",
+          "composite": true,
+          "sub": [
+            {
+              "id": "z-big-3a",
+              "time": 1.6,
+              "type": "특수효과",
+              "composite": false,
+              "sub": [],
+              "fxColor": "#ffd33d",
+              "fxText": "특수 패턴"
+            }
+          ],
+          "indicator": true,
+          "indicatorTime": 0.8,
+          "damage": 60,
+          "shape": "원형",
+          "area": "지름",
+          "offset": 0,
+          "sizeA": 9,
+          "sizeB": 0,
+          "coneAngle": 60,
+          "zone": "유저추적",
+          "trackPct": 100
+        },
+        {
+          "id": "z-big-4",
+          "time": 2.5,
+          "type": "대기",
+          "composite": false,
+          "sub": []
+        }
+      ]
+    },
+    {
+      "id": "z-ring",
+      "name": "둥글게 발사",
+      "duration": 2,
+      "cooldown": 0,
+      "events": [
+        {
+          "id": "z-ring-1",
+          "time": 0.3,
+          "type": "게이지",
+          "composite": false,
+          "sub": [],
+          "amount": -3
+        },
+        {
+          "id": "z-ring-2",
+          "time": 0.8,
+          "type": "투사체",
+          "composite": false,
+          "sub": [],
+          "defId": "proj-a",
+          "count": 8,
+          "interval": 0,
+          "dir": "균일360",
+          "projPath": null,
+          "expireAction": "없음",
+          "expireAttackEventId": null
+        },
+        {
+          "id": "z-ring-3",
+          "time": 1.2,
+          "type": "투사체",
+          "composite": false,
+          "sub": [],
+          "defId": "proj-c",
+          "count": 4,
+          "interval": 0,
+          "dir": "균일360",
+          "projPath": null,
+          "expireAction": "없음",
+          "expireAttackEventId": null
+        },
+        {
+          "id": "z-ring-4",
+          "time": 2,
+          "type": "대기",
+          "composite": false,
+          "sub": []
+        }
+      ]
+    }
+  ],
+  "bt": [
+    {
+      "id": "z-bt-1",
+      "mode": "특수",
+      "phaseIdx": -1,
+      "band": -1,
+      "patternId": "z-big",
+      "inclusive": 0,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": "게이지가 가득 차면 씁니다."
+    },
+    {
+      "id": "z-bt-2",
+      "mode": "공격",
+      "phaseIdx": -1,
+      "band": 0,
+      "patternId": "z-swing",
+      "inclusive": 0,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": ""
+    },
+    {
+      "id": "z-bt-3",
+      "mode": "공격",
+      "phaseIdx": -1,
+      "band": -1,
+      "patternId": "z-fan",
+      "inclusive": 0,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": ""
+    },
+    {
+      "id": "z-bt-4",
+      "mode": "공격",
+      "phaseIdx": -1,
+      "band": -1,
+      "patternId": "z-swing",
+      "inclusive": 0,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": ""
+    },
+    {
+      "id": "z-bt-5",
+      "mode": "수비",
+      "phaseIdx": -1,
+      "band": 0,
+      "patternId": "z-step",
+      "inclusive": 0,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": ""
+    },
+    {
+      "id": "z-bt-6",
+      "mode": "수비",
+      "phaseIdx": -1,
+      "band": 2,
+      "patternId": "z-blink",
+      "inclusive": 0,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": ""
+    },
+    {
+      "id": "z-bt-7",
+      "mode": "수비",
+      "phaseIdx": -1,
+      "band": -1,
+      "patternId": "z-rest",
+      "inclusive": 0,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": ""
+    },
+    {
+      "id": "z-bt-8",
+      "mode": "수비",
+      "phaseIdx": -1,
+      "band": -1,
+      "patternId": "z-step",
+      "inclusive": 0,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": ""
+    }
+  ],
+  "bt2": [
+    {
+      "id": "z-bu-1",
+      "mode": "특수",
+      "phaseIdx": -1,
+      "band": -1,
+      "patternId": "z-ring",
+      "inclusive": 0,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": "게이지가 가득 차면 씁니다."
+    },
+    {
+      "id": "z-bu-2",
+      "mode": "공격",
+      "phaseIdx": -1,
+      "band": 0,
+      "patternId": "z-curve",
+      "inclusive": 0,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": ""
+    },
+    {
+      "id": "z-bu-3",
+      "mode": "공격",
+      "phaseIdx": -1,
+      "band": -1,
+      "patternId": "z-homing",
+      "inclusive": 0,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": ""
+    },
+    {
+      "id": "z-bu-4",
+      "mode": "공격",
+      "phaseIdx": -1,
+      "band": -1,
+      "patternId": "z-fan",
+      "inclusive": 0,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": ""
+    },
+    {
+      "id": "z-bu-5",
+      "mode": "수비",
+      "phaseIdx": -1,
+      "band": 0,
+      "patternId": "z-blink",
+      "inclusive": 0,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": ""
+    },
+    {
+      "id": "z-bu-6",
+      "mode": "수비",
+      "phaseIdx": -1,
+      "band": -1,
+      "patternId": "z-step",
+      "inclusive": 0,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": ""
+    }
+  ],
+  "specialModePatternIds": [
+    "z-big",
+    "z-ring"
+  ]
+}

@@ -1,0 +1,363 @@
+{
+  "schema": 1,
+  "id": "monster-b",
+  "name": "몬스터 B (중형)",
+  "kind": "monster",
+  "hp": 200,
+  "size": 0.6,
+  "rotationSpeed": 300,
+  "color": "#7fb069",
+  "description": "예시 몬스터입니다. 거리를 벌리고 투사체를 쏩니다.",
+  "distanceBands": [
+    {
+      "name": "근거리",
+      "min": 0,
+      "max": 3
+    },
+    {
+      "name": "중거리",
+      "min": 3,
+      "max": 7
+    },
+    {
+      "name": "장거리",
+      "min": 7,
+      "max": 99
+    }
+  ],
+  "phases": [
+    {
+      "name": "기본",
+      "hp": 200,
+      "transitionPatternId": null
+    }
+  ],
+  "patterns": [
+    {
+      "id": "b-shot",
+      "name": "직선 발사",
+      "duration": 1.4,
+      "cooldown": 2,
+      "events": [
+        {
+          "id": "b-shot-1",
+          "time": 0.6,
+          "type": "추적",
+          "composite": false,
+          "sub": []
+        },
+        {
+          "id": "b-shot-2",
+          "time": 0.8,
+          "type": "투사체",
+          "composite": false,
+          "sub": [],
+          "defId": "proj-a",
+          "count": 1,
+          "interval": 0,
+          "dir": "직선",
+          "projPath": null,
+          "expireAction": "없음",
+          "expireAttackEventId": null
+        },
+        {
+          "id": "b-shot-3",
+          "time": 1.4,
+          "type": "대기",
+          "composite": false,
+          "sub": []
+        }
+      ]
+    },
+    {
+      "id": "b-burst",
+      "name": "연속 발사",
+      "duration": 2.2,
+      "cooldown": 5,
+      "events": [
+        {
+          "id": "b-burst-1",
+          "time": 0.6,
+          "type": "추적",
+          "composite": false,
+          "sub": []
+        },
+        {
+          "id": "b-burst-2",
+          "time": 1.6,
+          "type": "투사체",
+          "composite": false,
+          "sub": [],
+          "defId": "proj-a",
+          "count": 4,
+          "interval": 0.2,
+          "dir": "유저조준",
+          "projPath": null,
+          "expireAction": "없음",
+          "expireAttackEventId": null
+        },
+        {
+          "id": "b-burst-3",
+          "time": 2.2,
+          "type": "대기",
+          "composite": false,
+          "sub": []
+        }
+      ]
+    },
+    {
+      "id": "b-curve",
+      "name": "곡선 발사",
+      "duration": 2,
+      "cooldown": 4,
+      "events": [
+        {
+          "id": "b-curve-1",
+          "time": 0.6,
+          "type": "추적",
+          "composite": false,
+          "sub": []
+        },
+        {
+          "id": "b-curve-2",
+          "time": 0.8,
+          "type": "투사체",
+          "composite": false,
+          "sub": [],
+          "defId": "proj-c",
+          "count": 1,
+          "interval": 0,
+          "dir": "궤적",
+          "projPath": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0.5,
+              "y": -0.39
+            },
+            {
+              "x": 1,
+              "y": -0.77
+            },
+            {
+              "x": 1.5,
+              "y": -1.11
+            },
+            {
+              "x": 2,
+              "y": -1.41
+            },
+            {
+              "x": 2.5,
+              "y": -1.66
+            },
+            {
+              "x": 3,
+              "y": -1.85
+            },
+            {
+              "x": 3.5,
+              "y": -1.96
+            },
+            {
+              "x": 4,
+              "y": -2
+            },
+            {
+              "x": 4.5,
+              "y": -1.96
+            },
+            {
+              "x": 5,
+              "y": -1.85
+            },
+            {
+              "x": 5.5,
+              "y": -1.66
+            },
+            {
+              "x": 6,
+              "y": -1.41
+            },
+            {
+              "x": 6.5,
+              "y": -1.11
+            },
+            {
+              "x": 7,
+              "y": -0.77
+            },
+            {
+              "x": 7.5,
+              "y": -0.39
+            },
+            {
+              "x": 8,
+              "y": 0
+            }
+          ],
+          "expireAction": "없음",
+          "expireAttackEventId": null
+        },
+        {
+          "id": "b-curve-3",
+          "time": 2,
+          "type": "대기",
+          "composite": false,
+          "sub": []
+        }
+      ]
+    },
+    {
+      "id": "b-back",
+      "name": "물러서기",
+      "duration": 1.2,
+      "cooldown": 2,
+      "events": [
+        {
+          "id": "b-back-1",
+          "time": 0.4,
+          "type": "추적",
+          "composite": false,
+          "sub": []
+        },
+        {
+          "id": "b-back-2",
+          "time": 0.8,
+          "type": "대쉬",
+          "composite": false,
+          "sub": [],
+          "dir": "후퇴",
+          "dist": 3,
+          "curve": 0.5,
+          "track": false,
+          "customPath": null,
+          "ease": "감속"
+        },
+        {
+          "id": "b-back-3",
+          "time": 1.2,
+          "type": "대기",
+          "composite": false,
+          "sub": []
+        }
+      ]
+    },
+    {
+      "id": "b-side",
+      "name": "옆걸음",
+      "duration": 1.5,
+      "cooldown": 0,
+      "events": [
+        {
+          "id": "b-side-1",
+          "time": 1.5,
+          "type": "걷기",
+          "composite": false,
+          "sub": [],
+          "speed": 2.5,
+          "side": true
+        }
+      ]
+    },
+    {
+      "id": "b-walk",
+      "name": "걷기",
+      "duration": 1.5,
+      "cooldown": 0,
+      "events": [
+        {
+          "id": "b-walk-1",
+          "time": 1.5,
+          "type": "걷기",
+          "composite": false,
+          "sub": [],
+          "speed": 2.5,
+          "side": false
+        }
+      ]
+    }
+  ],
+  "bt": [
+    {
+      "id": "b-bt-1",
+      "mode": "수비",
+      "phaseIdx": -1,
+      "band": 0,
+      "patternId": "b-back",
+      "inclusive": 0,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": ""
+    },
+    {
+      "id": "b-bt-2",
+      "mode": "수비",
+      "phaseIdx": -1,
+      "band": 2,
+      "patternId": "b-walk",
+      "inclusive": 5,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": ""
+    },
+    {
+      "id": "b-bt-3",
+      "mode": "수비",
+      "phaseIdx": -1,
+      "band": -1,
+      "patternId": "b-side",
+      "inclusive": 0,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": ""
+    },
+    {
+      "id": "b-bt-4",
+      "mode": "공격",
+      "phaseIdx": -1,
+      "band": 1,
+      "patternId": "b-burst",
+      "inclusive": 0,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": ""
+    },
+    {
+      "id": "b-bt-5",
+      "mode": "공격",
+      "phaseIdx": -1,
+      "band": 1,
+      "patternId": "b-curve",
+      "inclusive": 0,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": ""
+    },
+    {
+      "id": "b-bt-6",
+      "mode": "공격",
+      "phaseIdx": -1,
+      "band": -1,
+      "patternId": "b-shot",
+      "inclusive": 0,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": ""
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "count": 9,
+  "files": [
+    {
+      "path": ".claude/launch.json",
+      "kind": null,
+      "name": "launch"
+    },
+    {
+      "path": "css/새 몬스터.json",
+      "kind": "monster",
+      "name": "새 몬스터"
+    },
+    {
+      "path": "css/새 보스.json",
+      "kind": "boss",
+      "name": "새 보스"
+    },
+    {
+      "path": "data/몬스터/몬스터 A (대형).json",
+      "kind": "monster",
+      "name": "몬스터 A (대형)"
+    },
+    {
+      "path": "data/몬스터/몬스터 B (중형).json",
+      "kind": "monster",
+      "name": "몬스터 B (중형)"
+    },
+    {
+      "path": "data/몬스터/몬스터 C (소형).json",
+      "kind": "monster",
+      "name": "몬스터 C (소형)"
+    },
+    {
+      "path": "data/보스/보스 A.json",
+      "kind": "boss",
+      "name": "보스 A"
+    },
+    {
+      "path": "data/지형.json",
+      "kind": "terrains",
+      "name": "지형"
+    },
+    {
+      "path": "data/투사체.json",
+      "kind": "projectiles",
+      "name": "투사체"
+    }
+  ]
+}

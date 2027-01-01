@@ -1,0 +1,254 @@
+{
+  "schema": 1,
+  "id": "monster-c",
+  "name": "몬스터 C (소형)",
+  "kind": "monster",
+  "hp": 100,
+  "size": 0.4,
+  "rotationSpeed": 480,
+  "color": "#d4a5a5",
+  "description": "예시 몬스터입니다. 빠르게 다가와 한 번 때리고 빠집니다.",
+  "distanceBands": [
+    {
+      "name": "근거리",
+      "min": 0,
+      "max": 1.5
+    },
+    {
+      "name": "중거리",
+      "min": 1.5,
+      "max": 5
+    },
+    {
+      "name": "장거리",
+      "min": 5,
+      "max": 99
+    }
+  ],
+  "phases": [
+    {
+      "name": "기본",
+      "hp": 100,
+      "transitionPatternId": null
+    }
+  ],
+  "patterns": [
+    {
+      "id": "c-rush",
+      "name": "돌진",
+      "duration": 1.8,
+      "cooldown": 3,
+      "events": [
+        {
+          "id": "c-rush-1",
+          "time": 0.4,
+          "type": "추적",
+          "composite": false,
+          "sub": []
+        },
+        {
+          "id": "c-rush-2",
+          "time": 0.5,
+          "type": "조건점검",
+          "composite": false,
+          "sub": [],
+          "cond": "앞 거리 벽",
+          "dist": 2,
+          "condMode": "수비",
+          "condAbort": true
+        },
+        {
+          "id": "c-rush-3",
+          "time": 1,
+          "type": "대쉬",
+          "composite": true,
+          "sub": [
+            {
+              "id": "c-rush-3a",
+              "time": 1,
+              "type": "공격",
+              "composite": false,
+              "sub": [],
+              "indicator": true,
+              "indicatorTime": 0.4,
+              "damage": 10,
+              "shape": "원형",
+              "area": "나로부터거리",
+              "offset": 0,
+              "sizeA": 1,
+              "sizeB": 0,
+              "coneAngle": 60,
+              "zone": "유저추적",
+              "trackPct": 100
+            }
+          ],
+          "dir": "직선",
+          "dist": 4,
+          "curve": 0.5,
+          "track": false,
+          "customPath": null,
+          "ease": "가속→감속"
+        },
+        {
+          "id": "c-rush-4",
+          "time": 1.8,
+          "type": "대기",
+          "composite": false,
+          "sub": []
+        }
+      ]
+    },
+    {
+      "id": "c-hit",
+      "name": "때리기",
+      "duration": 1,
+      "cooldown": 1,
+      "events": [
+        {
+          "id": "c-hit-1",
+          "time": 0.3,
+          "type": "추적",
+          "composite": false,
+          "sub": []
+        },
+        {
+          "id": "c-hit-2",
+          "time": 0.6,
+          "type": "공격",
+          "composite": false,
+          "sub": [],
+          "indicator": true,
+          "indicatorTime": 0.2,
+          "damage": 10,
+          "shape": "원형",
+          "area": "나로부터거리",
+          "offset": 0.8,
+          "sizeA": 1,
+          "sizeB": 0,
+          "coneAngle": 60,
+          "zone": "유저추적",
+          "trackPct": 100
+        },
+        {
+          "id": "c-hit-3",
+          "time": 1,
+          "type": "대기",
+          "composite": false,
+          "sub": []
+        }
+      ]
+    },
+    {
+      "id": "c-dodge",
+      "name": "옆으로 피하기",
+      "duration": 0.9,
+      "cooldown": 2,
+      "events": [
+        {
+          "id": "c-dodge-1",
+          "time": 0.3,
+          "type": "추적",
+          "composite": false,
+          "sub": []
+        },
+        {
+          "id": "c-dodge-2",
+          "time": 0.9,
+          "type": "대쉬",
+          "composite": false,
+          "sub": [],
+          "dir": "좌우",
+          "dist": 2,
+          "curve": 0.5,
+          "track": false,
+          "customPath": null,
+          "ease": "등속"
+        }
+      ]
+    },
+    {
+      "id": "c-run",
+      "name": "달려가기",
+      "duration": 1,
+      "cooldown": 0,
+      "events": [
+        {
+          "id": "c-run-1",
+          "time": 1,
+          "type": "걷기",
+          "composite": false,
+          "sub": [],
+          "speed": 4,
+          "side": false
+        }
+      ]
+    }
+  ],
+  "bt": [
+    {
+      "id": "c-bt-1",
+      "mode": "공격",
+      "phaseIdx": -1,
+      "band": 0,
+      "patternId": "c-hit",
+      "inclusive": 0,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": ""
+    },
+    {
+      "id": "c-bt-2",
+      "mode": "공격",
+      "phaseIdx": -1,
+      "band": 1,
+      "patternId": "c-rush",
+      "inclusive": 0,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": ""
+    },
+    {
+      "id": "c-bt-3",
+      "mode": "공격",
+      "phaseIdx": -1,
+      "band": -1,
+      "patternId": "c-run",
+      "inclusive": 1,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": ""
+    },
+    {
+      "id": "c-bt-4",
+      "mode": "수비",
+      "phaseIdx": -1,
+      "band": 0,
+      "patternId": "c-dodge",
+      "inclusive": 0,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": ""
+    },
+    {
+      "id": "c-bt-5",
+      "mode": "수비",
+      "phaseIdx": -1,
+      "band": -1,
+      "patternId": "c-run",
+      "inclusive": 3,
+      "exclusive": 99,
+      "randomSelect": false,
+      "rsMin": 0,
+      "rsMax": 1,
+      "desc": ""
+    }
+  ]
+}

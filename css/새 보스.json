@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "id": "template-boss",
+  "name": "새 보스",
+  "kind": "boss",
+  "hp": 500,
+  "size": 0.5,
+  "rotationSpeed": 240,
+  "color": "#f0883e",
+  "description": "",
+  "distanceBands": [
+    {
+      "name": "근거리",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "name": "중거리",
+      "min": 2,
+      "max": 6
+    },
+    {
+      "name": "장거리",
+      "min": 6,
+      "max": 99
+    }
+  ],
+  "phases": [
+    {
+      "name": "기본",
+      "hp": 500,
+      "transitionPatternId": null
+    }
+  ],
+  "patterns": [],
+  "bt": [],
+  "specialModePatternIds": []
+}

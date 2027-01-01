@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "kind": "projectiles",
+  "name": "투사체",
+  "items": [
+    {
+      "id": "proj-a",
+      "name": "투사체 A (직선)",
+      "damage": 10,
+      "speed": 7,
+      "lifetime": 2,
+      "homing": 0,
+      "size": 0.25,
+      "color": "#79c0ff"
+    },
+    {
+      "id": "proj-b",
+      "name": "투사체 B (유도)",
+      "damage": 10,
+      "speed": 5,
+      "lifetime": 3,
+      "homing": 30,
+      "size": 0.2,
+      "color": "#d2a8ff"
+    },
+    {
+      "id": "proj-c",
+      "name": "투사체 C (곡선)",
+      "damage": 20,
+      "speed": 6,
+      "lifetime": 3,
+      "homing": 0,
+      "size": 0.4,
+      "color": "#56d364"
+    }
+  ]
+}
