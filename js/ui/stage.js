@@ -43,7 +43,10 @@ export class Playback {
     this._bindCanvas();
     this._loadWeaponImg();
     this.resize();
-    window.addEventListener('resize', () => { this.resize(); this.render(); }); // 크기를 바꾸면 캔버스가 지워지므로 바로 다시 그림
+    // 창, 칸 너비, 단추줄과 안내줄 높이 중 무엇이 바뀌어도 화면에 나오기 전에 무대를 칸에 맞춤.
+    //  크기를 바꾸면 캔버스가 지워지므로 바로 다시 그린다.
+    const fit = new ResizeObserver(() => { this.resize(); this.render(); });
+    fit.observe(canvas.closest('#stage')); fit.observe(canvas.parentElement);
     this.render();
   }
 
@@ -168,6 +171,7 @@ export class Playback {
   resize() {
     const wrap = this.canvas.parentElement;
     const css = Math.max(200, Math.min(wrap.clientWidth - 2, wrap.clientHeight - 2)); // 표시 크기(CSS px)
+    this._hudLast = 0; // 너비가 바뀌었을 수 있으니 안내줄 자리도 이어지는 render에서 바로 다시 잼
     // 백킹 해상도 상한: 창이 커도 GPU가 칠하는 픽셀 수를 묶어 fill-rate 병목 방지.
     // 표시는 CSS로 업스케일(약간의 블러 < 부드러움). css가 상한 이하면 1:1(블러 없음).
     const s = Math.min(css, Playback.MAX_BACKING);
@@ -935,19 +939,41 @@ export class Playback {
     if (!this.hud) return;
     // 재생 중엔 HUD 텍스트를 ~15Hz로만 갱신(innerHTML 재파싱=레이아웃/페인트 비용 분리). 캔버스는 60Hz 유지.
     if (this.playing) { const now = performance.now(); if (now - (this._hudLast || 0) < 66) return; this._hudLast = now; }
+    this._reserveHud();
     const u = this._userAt(this._clock);
-    const d = Math.hypot(st.mx - u.x, st.my - u.y).toFixed(1);
-    const col = TYPE_COLORS[activeType] || '#8b949e';
-    const tShow = (this.mode === 'single' ? this.t : (this.bt?.localT || 0)).toFixed(2);
-    this.hud.innerHTML = `
-      <span class="hud-t">⏱ ${tShow}s</span>
-      <span>거리 <b>${d}m</b></span>
-      ${patt ? `<span>패턴 <b>${esc(patt.name)}</b></span>` : ''}
-      ${activeType ? `<span style="color:${col}">● ${activeType}</span>` : ''}
+    this.hud.innerHTML = this._hudHtml({
+      t: this.mode === 'single' ? this.t : (this.bt?.localT || 0),
+      dist: Math.hypot(st.mx - u.x, st.my - u.y),
+      name: patt?.name, type: activeType, set: this._btSetName(), perf: this.playing && this._perf,
+    });
+  }
+  _hudHtml({ t, dist, name, type, set, perf }) {
+    return `
+      <span class="hud-t">⏱ ${t.toFixed(2)}s</span>
+      <span>거리 <b>${dist.toFixed(1)}m</b></span>
+      ${name != null ? `<span>패턴 <b>${esc(name)}</b></span>` : ''}
+      ${type ? `<span style="color:${TYPE_COLORS[type] || '#8b949e'}">● ${type}</span>` : ''}
       ${this.mode === 'bt' ? `<span>모드 <b>${this.bt?.mode || '-'}</b></span>` : ''}
-      ${this.mode === 'bt' && this._hasDual ? `<span>세트 <b>${esc(this._btSetName())}</b></span>` : ''}
+      ${this.mode === 'bt' && this._hasDual ? `<span>세트 <b>${esc(set)}</b></span>` : ''}
       ${this._usesGauge ? `<span>게이지 <b style="color:${(this._gaugeShown || 0) >= sim.GAUGE_MAX ? '#ffd33d' : '#c9a227'}">${this._gaugeShown || 0}</b>/${sim.GAUGE_MAX}</span>` : ''}
-      ${this.playing && this._perf ? `<span style="color:${this._perf.frame > 20 ? '#f85149' : '#3fb950'}">⚡ ${(1000 / this._perf.frame).toFixed(0)}fps, 작업${this._perf.work.toFixed(1)}ms (sim${this._perf.sim.toFixed(1)}/그림${this._perf.render.toFixed(1)})</span>` : ''}`;
+      ${perf ? `<span style="color:${perf.frame > 20 ? '#f85149' : '#3fb950'}">⚡ ${(1000 / perf.frame).toFixed(0)}fps, 작업${perf.work.toFixed(1)}ms (sim${perf.sim.toFixed(1)}/그림${perf.render.toFixed(1)})</span>` : ''}`;
+  }
+  // 안내줄 높이를 가장 긴 글 기준으로 미리 잡아 둔다 → 재생 중 줄 수가 늘거나 줄어도 무대 크기가 흔들리지 않는다.
+  //  너비, 모드, 이름이 바뀔 때만 다시 잰다.
+  _reserveHud() {
+    const names = (this.entity?.patterns || []).map((p) => p.name ?? ''), sets = (this._hasDual && this.entity.setNames) || [];
+    const key = JSON.stringify([this.hud.clientWidth, this.mode, this._usesGauge, names, sets]);
+    if (key === this._hudKey) return;
+    this._hudKey = key;
+    const x = this.ctx; x.save(); x.font = 'bold 12px ' + getComputedStyle(this.hud).fontFamily;
+    const widest = (list) => list.reduce((a, b) => (x.measureText(a).width >= x.measureText(b).width ? a : b));
+    const long = { t: 10, dist: 10, type: widest(Object.keys(TYPE_COLORS)), perf: { frame: 7, work: 10, sim: 10, render: 10 } };
+    if (names.length) long.name = widest(names);
+    if (sets.length) long.set = widest(sets);
+    x.restore();
+    this.hud.style.minHeight = '';
+    this.hud.innerHTML = this._hudHtml(long);
+    this.hud.style.minHeight = this.hud.offsetHeight + 'px';
   }
 }
 const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));

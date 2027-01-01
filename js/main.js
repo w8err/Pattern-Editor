@@ -451,15 +451,19 @@ window.addEventListener('keydown', (e) => {
 
 // ── 패널 크기 조절(좌우 드래그) ───────────────────
 function makeResizer(handle, panel, grow) { // grow: 'left'=+dx, 'right'=-dx
-  let sx = 0, sw = 0, on = false;
-  handle.addEventListener('mousedown', (e) => { on = true; sx = e.clientX; sw = panel.getBoundingClientRect().width; document.body.style.cursor = 'col-resize'; e.preventDefault(); });
+  let sx = 0, sw = 0, max = 0, on = false;
+  const mid = $('#inspector');
+  handle.addEventListener('mousedown', (e) => {
+    on = true; sx = e.clientX; sw = panel.getBoundingClientRect().width;
+    max = sw + mid.getBoundingClientRect().width - parseFloat(getComputedStyle(mid).minWidth); // 가운데 칸이 줄 수 있는 만큼만 → 무대가 창 밖으로 밀려나지 않음
+    document.body.style.cursor = 'col-resize'; e.preventDefault();
+  });
   window.addEventListener('mousemove', (e) => {
     if (!on) return;
-    const dx = e.clientX - sx, w = Math.max(200, Math.min(window.innerWidth - 320, grow === 'left' ? sw + dx : sw - dx));
-    panel.style.width = w + 'px'; panel.style.flexBasis = w + 'px';
-    playback.resize(); playback.render();
+    const dx = e.clientX - sx, w = Math.max(200, Math.min(max, grow === 'left' ? sw + dx : sw - dx));
+    panel.style.width = w + 'px'; panel.style.flexBasis = w + 'px'; // 무대 그림은 Playback이 칸 크기를 보고 스스로 맞춤
   });
-  window.addEventListener('mouseup', () => { if (on) { on = false; document.body.style.cursor = ''; playback.resize(); playback.render(); } });
+  window.addEventListener('mouseup', () => { if (on) { on = false; document.body.style.cursor = ''; } });
 }
 makeResizer($('#rsz-side'), $('#sidebar'), 'left');
 makeResizer($('#rsz-stage'), $('#stage'), 'right');

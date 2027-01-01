@@ -68,10 +68,11 @@ body{background:var(--bg);color:var(--fg);font:13px/1.45 "Segoe UI",system-ui,sa
 .inspector{flex:1;overflow:auto;padding:0;min-width:340px}
 
 /* ⑤ 스테이지(플레이백) */
-#stage{width:46%;min-width:420px;background:#0b0f14;border-left:1px solid var(--line);display:flex;flex-direction:column;flex-shrink:0}
+#stage{width:46%;min-width:420px;background:#0b0f14;border-left:1px solid var(--line);display:flex;flex-direction:column}
 .pb-controls{padding:6px 8px;border-bottom:1px solid var(--line);background:var(--bg2)}
 .pb-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .pb-row .sp{width:1px;height:18px;background:var(--line);margin:0 3px}
+#pb-play{height:29px} /* ▶와 ⏸의 글자 높이가 달라도 단추줄과 무대 크기가 그대로이게 */
 .seg{background:var(--bg3);color:var(--fg);border:1px solid var(--line);border-radius:5px;padding:3px 8px;cursor:pointer;font-size:11px}
 .seg.on{background:#1f6feb;border-color:#1f6feb}
 .seg:hover:not(.on){border-color:var(--accent)}
@@ -79,7 +80,7 @@ body{background:var(--bg);color:var(--fg);font:13px/1.45 "Segoe UI",system-ui,sa
 #pb-canvas-wrap{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:0}
 #pb-canvas{background:#0b0f14;border:1px solid var(--line);border-radius:6px;cursor:crosshair}
 .pb-scrub{width:calc(100% - 16px);margin:6px 8px 2px;accent-color:var(--accent)}
-.pb-hud{display:flex;gap:14px;align-items:center;padding:4px 10px 8px;font-size:12px;color:var(--dim);flex-wrap:wrap}
+.pb-hud{display:flex;gap:14px;align-items:center;padding:4px 10px 8px;font-size:12px;color:var(--dim);flex-wrap:wrap;align-content:flex-start;flex-shrink:0}
 .pb-hud b{color:var(--fg)}
 .hud-t{color:var(--accent);font-weight:600}
 .insp-empty{color:var(--dim);padding:30px;text-align:center}
