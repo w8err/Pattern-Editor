@@ -9,11 +9,12 @@ import { PatternEditor } from './patterns.js';
 import { BTEditor } from './bt.js';
 
 export class Inspector {
-  constructor(el, { onSave, onSaveAll, onEntityLoad, onPatternSelect, onDirtyChange, onConsolidate }) {
+  constructor(el, { onSave, onSaveAll, onEntityLoad, onLookChange, onPatternSelect, onDirtyChange, onConsolidate }) {
     this.el = el;
     this.onSave = onSave;
     this.onSaveAll = onSaveAll;
     this.onEntityLoad = onEntityLoad;
+    this.onLookChange = onLookChange; // 색이나 무기 그림만 바뀜 → 고른 패턴과 시각은 그대로 두고 다시 그리기
     this.onPatternSelect = onPatternSelect;
     this.onDirtyChange = onDirtyChange;
     this.onConsolidate = onConsolidate; // 정의 문서에서 '기존 정의 전체 이전'
@@ -94,8 +95,8 @@ export class Inspector {
     this.el.querySelector('#f-hp').oninput = (ev) => { e.hp = +ev.target.value; this._mark(); };
     this.el.querySelector('#f-size').oninput = (ev) => { e.size = +ev.target.value; this._mark(); };
     this.el.querySelector('#f-rot').oninput = (ev) => { e.rotationSpeed = +ev.target.value; this._mark(); };
-    this.el.querySelector('#f-color').oninput = (ev) => { e.color = ev.target.value; this._mark(); this.onEntityLoad?.(e); }; // 색 변경 즉시 렌더 반영
-    this.el.querySelector('#f-weapon').onchange = (ev) => { e.visualWeapon = ev.target.value || null; this._mark(); this.onEntityLoad?.(e); }; // 무기 그림 즉시 반영
+    this.el.querySelector('#f-color').oninput = (ev) => { e.color = ev.target.value; this._mark(); this.onLookChange?.(); }; // 색 변경 즉시 렌더 반영
+    this.el.querySelector('#f-weapon').onchange = (ev) => { e.visualWeapon = ev.target.value || null; this._mark(); this.onLookChange?.(); }; // 무기 그림 즉시 반영
     this.el.querySelector('#f-desc').oninput = (ev) => { e.description = ev.target.value; this._mark(); };
 
     this._renderBands();

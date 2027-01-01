@@ -231,6 +231,7 @@ const inspector = new Inspector($('#inspector'), {
   },
   onSaveAll: () => saveAll(),
   onEntityLoad: (entity) => playback.setEntity(entity),
+  onLookChange: () => playback.render(),
   onPatternSelect: (pattern) => playback.setPattern(pattern),
   onDirtyChange: (fileNode, dirty) => {
     const k = nodeKey(fileNode);
@@ -250,6 +251,7 @@ function defaultUserEntity() {
   return u;
 }
 playback.setDefaultUser(defaultUserEntity());
+playback.onPlayBlocked = (msg) => toast(msg);
 playback.onEditDefaultUser = () => {
   const node = { virtual: 'default-user', name: '기본 유저' };
   const entity = defaultUserEntity();
@@ -462,6 +464,21 @@ function makeResizer(handle, panel, grow) { // grow: 'left'=+dx, 'right'=-dx
 makeResizer($('#rsz-side'), $('#sidebar'), 'left');
 makeResizer($('#rsz-stage'), $('#stage'), 'right');
 
+// 첫 화면: 첫 번째 보스(없으면 몬스터)를 BT 루프로 열어 둔다 → ▶ 한 번이면 움직인다(저절로 재생하진 않음).
+async function openFirstEntity() {
+  const find = (n, kind) => (n.kind === 'file' ? (n.entKind === kind ? n : null)
+    : (n.children ?? []).reduce((hit, c) => hit || find(c, kind), null));
+  const node = find(tree.rootNode, 'boss') || find(tree.rootNode, 'monster');
+  if (!node) return;
+  try {
+    const entity = model.deserialize(JSON.stringify(await readEntity(node))); // 먼저 읽어 두면 여는 일은 기다림 없이 끝난다
+    if (tree.selected?.kind === 'file') return; // 읽는 사이 다른 파일을 직접 골랐으면 그대로 둔다
+    rememberOpen(entity, node);
+    playback.setMode('bt');
+    tree.openFile(node);
+  } catch (err) { toast('파일 읽기 실패: ' + err.message, true); }
+}
+
 // ── 부팅: 이전 폴더 재연결 버튼 준비 → 배포 데이터로 시작 ──
 setReady(false);
 boot();
@@ -470,6 +487,7 @@ async function boot() {
   const web = await tryLoadWeb();      // 기본 진입: 배포 data/ 자동 로드(보기·플레이테스트·로컬 편집)
   if (web) {
     refreshModeUI('web');
+    await openFirstEntity();
   } else if (savedRoot) {
     await setMode('local');            // 배포 데이터 없으나 이전 로컬 폴더 있음 → 로컬 모드로
   } else {

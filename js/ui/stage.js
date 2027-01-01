@@ -29,6 +29,7 @@ export class Playback {
     this.userAI = false; this._ai = null; this._users = []; this._userSel = ''; this._defaultUser = newUser(); // 유저 AI
     this.userManual = false; this._keys = {}; this._mouseW = null; // 유저 수동 조작(WASD·마우스 조준·스페이스 대쉬)
     this.onEditDefaultUser = null; // ✎ 버튼 → main이 인스펙터로 기본 유저 편집 연결
+    this.onPlayBlocked = null; // ▶를 눌렀지만 재생할 것이 없을 때 → main이 안내 글 표시
     this._setFx = null; // 세트 교체 이펙트
     this.repeatN = null; this._expCache = null; // 단일 모드 반복 펼치기 횟수/캐시
     this._singleGauge = 0; this._gaugeScanSingle = 0; // 단일 재생 중 누적 게이지
@@ -36,12 +37,13 @@ export class Playback {
     // BT 상태
     this.bt = null;
     this._raf = null; this._last = 0;
+    this._played = false; // 화면이 재생하던 장면인가(시간 막대 등으로 장면을 바꾸면 false)
     this._buildControls();
     this._bindUserControls();
     this._bindCanvas();
     this._loadWeaponImg();
     this.resize();
-    window.addEventListener('resize', () => this.resize());
+    window.addEventListener('resize', () => { this.resize(); this.render(); }); // 크기를 바꾸면 캔버스가 지워지므로 바로 다시 그림
     this.render();
   }
 
@@ -80,7 +82,10 @@ export class Playback {
     if (!this._expCache || this._expCache.key !== key) this._expCache = { key, pat: sim.expandPattern(p, n) };
     return this._expCache.pat;
   }
-  _resetWorld() { this._hist = []; this.terrains = []; this.projWorld = []; this._clock = 0; this._scanT = 0; this._btScanT = 0; this._singleGauge = 0; this._gaugeScanSingle = 0; this._setFx = null; }
+  // 재생하던 장면을 그리는 중인가 — 재생 중이거나, 멈춘 뒤 장면을 바꾸지 않은 상태.
+  //  멈춘 채 창 크기나 색을 바꿔 다시 그려도 날아가던 투사체와 지형이 그대로 남는다.
+  get _live() { return this.playing || this._played; }
+  _resetWorld() { this._played = false; this._hist = []; this.terrains = []; this.projWorld = []; this._clock = 0; this._scanT = 0; this._btScanT = 0; this._singleGauge = 0; this._gaugeScanSingle = 0; this._setFx = null; }
 
   // ── 컨트롤 ──────────────────────────────────────
   _buildControls() {
@@ -102,7 +107,7 @@ export class Playback {
         <span id="pb-rep-wrap" style="display:none"><span class="sp"></span><span class="dim" style="font-size:11px">반복</span> <input id="pb-rep" type="number" min="1" value="1" style="width:44px"></span>
       </div>`;
     const C = this.controls;
-    C.querySelectorAll('[data-mode]').forEach((b) => b.onclick = () => this._setMode(b.dataset.mode));
+    C.querySelectorAll('[data-mode]').forEach((b) => b.onclick = () => this.setMode(b.dataset.mode));
     C.querySelector('#pb-play').onclick = () => this.toggle();
     C.querySelector('#pb-reset').onclick = () => this.reset();
     C.querySelectorAll('[data-spd]').forEach((b) => b.onclick = () => {
@@ -116,10 +121,10 @@ export class Playback {
     C.querySelector('#pb-rep').onchange = (e) => {
       let n = Math.max(1, Math.round(+e.target.value || 1));
       const max = this.pattern?.repeat?.max; if (max) n = Math.min(n, max);
-      this.repeatN = n; e.target.value = n; this._expCache = null; this.t = 0;
+      this.repeatN = n; e.target.value = n; this._expCache = null; this.t = 0; this._played = false;
       this.pause(); this._refreshControls(); this.render();
     };
-    this.scrub.oninput = (e) => { this.t = +e.target.value; if (this.mode === 'single') this.render(); };
+    this.scrub.oninput = (e) => { this.t = +e.target.value; this._played = false; if (this.mode === 'single') this.render(); };
   }
   // 유저 데이터 컨트롤(사이드바). 토글식 — 같은 버튼 재클릭 시 끔. AI·수동 상호 배타.
   _bindUserControls() {
@@ -153,7 +158,7 @@ export class Playback {
       if (show) { const inp = wrap.querySelector('#pb-rep'); inp.max = this.pattern.repeat.max || 99; inp.value = this._effRepeatN(); }
     }
   }
-  _setMode(m) {
+  setMode(m) {
     this.mode = m; this.pause(); this.t = 0; this._resetBt(); this._resetWorld();
     this.controls.querySelectorAll('[data-mode]').forEach((b) => b.classList.toggle('on', b.dataset.mode === m));
     this._refreshControls(); this.render();
@@ -182,7 +187,7 @@ export class Playback {
       if (this.userAI || this.userManual) return;  // AI·수동 모드면 드래그 배치 불가
       if (Math.hypot(wx - this.user.x, wy - this.user.y) < 1.2) drag = true;
     });
-    window.addEventListener('mousemove', (e) => { if (drag) { const [wx, wy] = pos(e); this.user.x = cl(wx); this.user.y = cl(wy); this.render(); } });
+    window.addEventListener('mousemove', (e) => { if (drag) { const [wx, wy] = pos(e); this.user.x = cl(wx); this.user.y = cl(wy); if (this.mode === 'single') this._played = false; this.render(); } });
     window.addEventListener('mouseup', () => drag = false);
     // 수동 조작: 마우스 위치로 조준(facing) · 캔버스 위에서만 추적
     this.canvas.addEventListener('mousemove', (e) => {
@@ -204,8 +209,8 @@ export class Playback {
   }
   // gt = 전역 재생 시각. 재생 중이면 기록 보간(과거 시점 고정 → 재조준 방지), 아니면 라이브.
   _userAt(gt) {
-    // 재생 중엔 기록(history) 보간 → "진입·발사 시점 고정" 유지(드리프트 방지)
-    if (this.playing && this._hist.length) return this._histAt(gt);
+    // 재생하던 장면은 기록(history) 보간 → "진입, 발사 시점 고정" 유지(드리프트 방지)
+    if (this._live && this._hist.length) return this._histAt(gt);
     return { x: this.user.x, y: this.user.y };
   }
   // ── 유저 AI(컨텍스트 스티어링 + 위험맵 + 노이즈) ──
@@ -336,14 +341,22 @@ export class Playback {
   _userFn(localT) { const base = this._clock - localT; return (τ) => this._userAt(base + τ); }
 
   // ── 재생 루프 ───────────────────────────────────
+  // 재생할 수 없으면 무엇을 해야 하는지(안내 글), 재생할 수 있으면 null
+  _needToPlay() {
+    if (!this.entity) return '왼쪽 목록에서 몬스터나 보스를 골라 주세요';
+    if (this.mode === 'single' && !this.pattern) return '패턴 목록에서 재생할 패턴을 골라 주세요';
+    if (this.mode === 'bt' && !this.entity.bt?.length) return 'BT 표에 행을 먼저 추가해 주세요';
+    return null;
+  }
   toggle() { this.playing ? this.pause() : this.play(); }
   play() {
-    if (this.mode === 'single' && !this.pattern) return;
-    if (this.mode === 'bt' && !this.entity?.bt?.length) return;
+    const need = this._needToPlay();
+    if (need) { this.onPlayBlocked?.(need); return; }
     this.playing = true; this.controls.querySelector('#pb-play').textContent = '⏸';
     this._last = performance.now();
     const tick = (now) => {
       if (!this.playing) return;
+      this._played = true;
       // ── 계측: rAF 간격(frame) / sim / render ms (EMA). _perf로 HUD 표시 ──
       const frameMs = this._perfLast ? now - this._perfLast : 16.7; this._perfLast = now;
       const wt0 = performance.now();
@@ -450,7 +463,7 @@ export class Playback {
   }
   // 월드 투사체 렌더(재생 중) — 적분된 현재 위치 사용
   _drawProjWorld() {
-    if (!this.playing) return;
+    if (!this._live) return;
     const x = this.ctx;
     for (const p of this.projWorld) {
       const [sx, sy] = this.w2s(p.x, p.y);
@@ -473,6 +486,7 @@ export class Playback {
 
   // ── BT 루프 ─────────────────────────────────────
   _resetBt() {
+    this._btSnapshot = null; // 이전 장면(다른 몬스터의 위치와 패턴)이 남지 않게
     this.bt = {
       mode: '수비', phaseIdx: 0, cd: {}, cur: null, localT: 0, clock: 0,
       state: { mx: 0, my: 0, facing: 0 },
@@ -547,8 +561,9 @@ export class Playback {
     }
 
     // 취소 조건: 현재 거리 d 가 BT 행의 [inclusive, exclusive] 를 벗어나면 패턴 중단(특수는 예외)
+    //  inclusive 0 = 가까워도 취소하지 않음. 거리가 정확히 0일 때(유저와 겹침) 취소되면 영영 멈춘다.
     const row = b.curRow;
-    const cancel = row && row.mode !== '특수' && (dLive <= row.inclusive || dLive >= row.exclusive);
+    const cancel = row && row.mode !== '특수' && ((row.inclusive > 0 && dLive <= row.inclusive) || dLive >= row.exclusive);
     if (b.localT >= b.cur.duration || cancel) {
       b.state = r.state;                       // 누적 위치 유지
       b.cd[b.cur.id] = b.cur.cooldown || 0;     // 패턴 쿨 시작
@@ -595,7 +610,7 @@ export class Playback {
     // 게이지: BT=누적 상태 / 단일=재생 중 누적(_singleGauge) · 스크럽 중엔 현재 시각까지의 합
     const gaugeCount = this.mode === 'bt'
       ? (this.bt?.gauge || 0)
-      : (this.playing ? this._singleGauge
+      : (this._live ? this._singleGauge
         : Math.max(0, (fires || []).filter((f) => f.type === '게이지' && f.time <= localT).reduce((s, f) => s + (f.amount || 1), 0)));
     this._gaugeShown = gaugeCount;
     this._drawGauge(state, gaugeCount);
@@ -671,7 +686,7 @@ export class Playback {
         if (age < 0 || age > Math.max(0.18, hitDur)) continue;
         if (age <= 0.18) { const a = 1 - age / 0.18; this._drawAttack(f.geom, `rgba(248,81,73,${a})`, true); } // 공격 박스 플래시
         if (f.geom.hit) this._hitFx(this._uf(f.time), age, hitDur);   // 명중 시 유저 주변 타격 이펙트(텍스트 대신)
-      } else if (f.type === '투사체' && !this.playing) {
+      } else if (f.type === '투사체' && !this._live) {
         // 재생 중엔 월드 투사체(_drawProjWorld)가 그림. 스크럽(정지)에서만 패턴-로컬 미리보기.
         const pd = this._projDef(f.ev);
         if (age < 0) continue; const life = pd.lifetime || 2; if (age > life) continue;
@@ -717,7 +732,7 @@ export class Playback {
         x.globalAlpha = 1; x.fillStyle = col; x.font = 'bold 11px sans-serif'; x.textAlign = 'center';
         x.fillText(f.wall ? '벽 감지' : '통과', sx, sy - (this.entity?.size || 0.5) * this.scale - 8);
         x.textAlign = 'start'; x.restore();
-      } else if (f.type === '지형' && !this.playing) {
+      } else if (f.type === '지형' && !this._live) {
         // 재생 중이 아닐 때(스크럽)만 패턴 타임라인 기준으로 표시. 재생은 지속 지형(_drawTerrains) 사용.
         const td = this._terrDef(f.ev);
         const dur = td.duration || 6, rad = (td.size || 5) / 2;
@@ -755,7 +770,7 @@ export class Playback {
   }
   // 지속 지형(월드 장판) — _clock 기준 수명, 패턴 전환/루프와 무관하게 유지
   _drawTerrains() {
-    if (!this.playing) return;
+    if (!this._live) return;
     this.terrains = this.terrains.filter((t) => this._clock - t.born <= t.duration);
     for (const t of this.terrains) {
       const a = 0.2 + 0.45 * (1 - (this._clock - t.born) / t.duration);

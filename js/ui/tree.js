@@ -31,6 +31,13 @@ export class TreeView {
   // 선택을 특정 노드로 되돌림(미저장 보호로 이동 취소 시) — 선택 하이라이트만 복원, onSelectFile은 안 부름
   reselect(node) { this.selected = node; this.render(); }
 
+  // 코드에서 파일 열기 — 위쪽 폴더를 펼치고 직접 누른 것과 똑같이 처리
+  openFile(node) {
+    for (let d = node.parent; d; d = d.parent) this.expanded.add(this._key(d));
+    this.selected = node; this.render();
+    this.onSelectFile?.(node); this.onSelect?.(node);
+  }
+
   _key(node) { // 경로 키(이름 체인) — 펼침 상태 보존용
     const seg = []; let n = node;
     while (n) { seg.unshift(n.name); n = n.parent; }

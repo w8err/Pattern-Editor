@@ -188,7 +188,7 @@ export function newBTRow() {
     phaseIdx: -1,        // phases 인덱스 (전체 적용은 -1)
     band: -1,            // distanceBands 인덱스 (전체는 -1)
     patternId: null,
-    inclusive: 0,        // 수행 중 이 거리 이하로 가까워지면 패턴 취소
+    inclusive: 0,        // 수행 중 이 거리 이하로 가까워지면 패턴 취소(0이면 가까워도 취소 안 함)
     exclusive: 99,       // 수행 중 이 거리 이상으로 멀어지면 패턴 취소
     randomSelect: false, // 모드 전환마다 뽑힌 0~1 난수가 [rsMin,rsMax]면 최우선(미체크는 일반 우선순위)
     rsMin: 0, rsMax: 1,
